@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Uncomment and replace once the final public deployment URL is confirmed:
+# Sitemap: https://YOUR-CONFIRMED-DOMAIN/sitemap.xml

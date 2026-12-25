@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@theme {
+  /* Poster-sourced brand palette — LEO Boating & Adventure */
+  --color-navy-950: #061233;
+  --color-navy-900: #0b1f54;
+  --color-navy-800: #133075;
+  --color-navy-700: #1d4394;
+  --color-navy-100: #e7ecf7;
+  --color-navy-50: #f3f6fb;
+
+  --color-orange-700: #b8340e;
+  --color-orange-600: #d63e13;
+  --color-orange-500: #e84a1b;
+  --color-orange-400: #f16a3f;
+  --color-orange-100: #fdeae3;
+  --color-orange-50: #fff5f2;
+
+  --color-gold-600: #8a5f00;
+  --color-gold-500: #d99b06;
+  --color-gold-400: #f5b71a;
+  --color-gold-200: #fbe49e;
+  --color-gold-50: #fef9e8;
+
+  /* Supporting coastal blue & mangrove green accents from poster photography */
+  --color-coastal-700: #0b517e;
+  --color-coastal-600: #0e6ba8;
+  --color-coastal-400: #2892c7;
+  --color-coastal-50: #edf6fc;
+
+  --color-mangrove-700: #1c5733;
+  --color-mangrove-600: #276e42;
+  --color-mangrove-50: #eef7f1;
+
+  --color-surface-warm: #fbf8f3;
+  --color-surface-cool: #f6f8fc;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--color-navy-950);
+    background-color: #ffffff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  :where(a:any-link, button, input, select, textarea):focus-visible {
+    outline: 3px solid var(--color-orange-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Visually hidden utility keeping content available to assistive tech */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Subtle nautical contour pattern for editorial hero & dark bands (pure CSS) */
+.coastal-grid-bg {
+  background-image:
+    radial-gradient(circle at 82% 20%, rgba(245, 183, 26, 0.16), transparent 42%),
+    radial-gradient(circle at 12% 88%, rgba(232, 74, 27, 0.15), transparent 44%),
+    radial-gradient(circle at 50% 0%, rgba(40, 146, 199, 0.16), transparent 55%),
+    linear-gradient(155deg, #061233 0%, #0b1f54 55%, #0e2867 100%);
+}
+
+.coastal-lines-overlay {
+  background-image:
+    repeating-linear-gradient(
+      -35deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+/* Native <dialog> modal scroll containment and backdrop styling (per Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(6, 18, 51, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Subtle compositor-only entrance transitions honoring reduced motion */
+@keyframes rise-in {
+  from {
+    opacity: 0.01;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal-ready {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-pending {
+    opacity: 0.01;
+    transform: translateY(16px);
+  }
+
+  .reveal-visible {
+    animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  dialog[open] {
+    animation: rise-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Form validation after user interaction */
+.form-field-input:user-invalid,
+.form-field-input.user-invalid-fallback {
+  border-color: #b8340e;
+  background-color: #fff5f2;
+}
+
+.form-field-input:user-valid {
+  border-color: #276e42;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
