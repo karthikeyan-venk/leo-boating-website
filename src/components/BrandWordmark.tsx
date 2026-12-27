@@ -5,26 +5,22 @@ interface BrandWordmarkProps {
 
 /**
  * Pure typographic wordmark aligned with the supplied poster's wording and palette
- * (deep maritime navy, coastal orange banner, golden accent rule).
- * Intentionally does NOT invent a replacement emblem/logo.
+ * (deep maritime navy, boat-hull vermilion strip).
+ * Intentionally does NOT invent a replacement emblem or logo.
  */
 export function BrandWordmark({ tone = 'dark', compact = false }: BrandWordmarkProps) {
   const primaryColor = tone === 'light' ? 'text-white' : 'text-navy-900';
-  const lineBg = tone === 'light' ? 'bg-gold-400' : 'bg-gold-500';
 
   return (
-    <span className="inline-flex flex-col leading-none">
-      <span className="flex items-center gap-2">
-        <span
-          className={`font-display font-bold tracking-[0.06em] ${primaryColor} ${
-            compact ? 'text-2xl' : 'text-3xl'
-          }`}
-        >
-          LEO
-        </span>
-        <span className={`h-0.5 w-6 rounded-full ${lineBg}`} aria-hidden="true" />
+    <span className="inline-flex flex-col items-start leading-none">
+      <span
+        className={`font-display font-bold tracking-[0.04em] ${primaryColor} ${
+          compact ? 'text-2xl leading-[0.95]' : 'text-3xl leading-[0.95]'
+        }`}
+      >
+        LEO
       </span>
-      <span className="mt-0.5 inline-flex w-fit items-center rounded-[3px] bg-orange-600 px-1.5 py-[2px] text-[9px] font-extrabold uppercase tracking-[0.14em] text-white sm:text-[10px]">
+      <span className="mt-1 inline-flex items-center rounded-[2px] bg-vermilion-600 px-1.5 py-[2px] text-xs font-bold uppercase leading-[1.1] tracking-[0.06em] text-white">
         Boating &amp; Adventure
       </span>
     </span>

@@ -1,5 +1,5 @@
-import type { BusinessInfo } from '../types';
-import { SITE_CONFIG } from '../config/site';
+import type { BusinessInfo } from '../types/index.ts';
+import { SITE_CONFIG } from '../config/site.ts';
 
 /**
  * Editable business information for LEO Boating & Adventure.
@@ -56,6 +56,12 @@ export const BUSINESS_INFO: BusinessInfo = {
   operatingHours: {
     display: '6:00 AM–5:00 PM, every day',
     source: 'poster',
+  },
+
+  pricing: {
+    rideCostPerPersonInr: 400,
+    unit: 'per person',
+    source: 'confirmed',
   },
 
   credentials: {

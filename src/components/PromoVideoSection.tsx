@@ -13,29 +13,26 @@ export function PromoVideoSection({ onOpenBooking }: PromoVideoSectionProps) {
   const hasVideo = /^[a-zA-Z0-9_-]{11}$/.test(youtubeId.trim());
 
   return (
-    <section id="video" className="bg-white py-20 sm:py-24 lg:py-28">
+    <section id="video" className="bg-sand py-16 sm:py-20 lg:py-24">
       <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-orange-600">
+          <div className="max-w-2xl">
+            <h2 className="text-[clamp(1.95rem,1.4rem+1.7vw,2.85rem)] font-bold leading-[1.08] tracking-[-0.02em] text-navy-900">
               Promotional Video
-            </p>
-            <h2 className="mt-3 text-4xl font-semibold leading-tight text-navy-900 sm:text-5xl">
-              Watch Our Journey
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-navy-950/75">
+            <p className="mt-4 max-w-[54ch] text-base leading-[1.65] text-ink-muted">
               {hasVideo
-                ? 'Click play to load the privacy-enhanced YouTube promotional video.'
-                : 'A dedicated space reserved for the official LEO Boating & Adventure promotional video.'}
+                ? 'Press play to load the privacy-enhanced YouTube video.'
+                : 'Reserved space for the official LEO Boating & Adventure video reel.'}
             </p>
           </div>
         </Reveal>
 
-        <Reveal delayMs={80}>
-          <div className="mt-10 overflow-hidden rounded-3xl border border-navy-100 bg-navy-950 shadow-xl shadow-navy-900/10">
+        <Reveal delayMs={40}>
+          <div className="ocean-cinema-bg mt-8 overflow-hidden rounded-md border border-navy-900">
             {hasVideo ? (
               isLoaded ? (
-                <div className="aspect-video w-full">
+                <div className="aspect-video w-full bg-navy-950">
                   <iframe
                     src={`https://www.youtube-nocookie.com/embed/${youtubeId.trim()}?autoplay=1&rel=0`}
                     title={title}
@@ -50,45 +47,43 @@ export function PromoVideoSection({ onOpenBooking }: PromoVideoSectionProps) {
                   type="button"
                   onClick={() => setIsLoaded(true)}
                   aria-label={`Play promotional video: ${title}`}
-                  className="coastal-grid-bg group relative flex aspect-video w-full flex-col items-center justify-center p-6 text-center text-white cursor-pointer"
+                  className="group flex aspect-video w-full cursor-pointer flex-col items-center justify-center bg-navy-900 p-6 text-center text-white"
                 >
-                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-orange-600 text-white shadow-xl transition-transform duration-300 group-hover:scale-105 group-hover:bg-orange-700">
-                    <Play className="ml-1 h-8 w-8 fill-current" aria-hidden="true" />
+                  <span className="flex h-16 w-16 items-center justify-center rounded-md bg-vermilion-600 text-white transition-colors group-hover:bg-vermilion-700 sm:h-20 sm:w-20">
+                    <Play className="ml-1 h-7 w-7 fill-current sm:h-8 sm:w-8" aria-hidden="true" />
                   </span>
-                  <span className="mt-5 font-display text-3xl font-semibold text-white">
+                  <span className="mt-5 font-display text-2xl font-bold text-white sm:text-3xl">
                     {title}
                   </span>
-                  <span className="mt-2 text-xs font-medium uppercase tracking-[0.18em] text-gold-200">
+                  <span className="mt-2 text-xs font-medium text-brass-300">
                     Click to load video (YouTube privacy-enhanced mode)
                   </span>
                 </button>
               )
             ) : (
-              <div className="coastal-grid-bg relative flex aspect-video w-full flex-col items-center justify-center px-6 py-12 text-center text-white">
-                <div
-                  className="coastal-lines-overlay pointer-events-none absolute inset-0"
-                  aria-hidden="true"
-                />
-                <div className="relative flex flex-col items-center">
-                  <span className="flex h-16 w-16 items-center justify-center rounded-full border border-gold-400/50 bg-gold-400/15 text-gold-400 sm:h-20 sm:w-20">
-                    <Video className="h-8 w-8 sm:h-9 sm:w-9" aria-hidden="true" />
-                  </span>
-                  <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.22em] text-gold-300">
-                    Video Coming Soon
-                  </p>
-                  <h3 className="mt-2 max-w-lg text-3xl font-semibold text-white sm:text-4xl">
-                    Official Promotional Video Placeholder
-                  </h3>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
-                    {description}
-                  </p>
+              <div className="p-4 sm:p-6">
+                <div className="flex flex-col items-start justify-between gap-6 border border-brass-300/35 px-6 py-10 text-white sm:flex-row sm:items-center sm:px-10 sm:py-14">
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-brass-300/50 bg-navy-950 text-brass-300">
+                      <Video className="h-6 w-6" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-[clamp(1.4rem,1.15rem+0.6vw,1.8rem)] font-bold text-white">
+                        Official video coming soon
+                      </h3>
+                      <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-white/80">
+                        {description}
+                      </p>
+                    </div>
+                  </div>
+
                   <button
                     type="button"
                     onClick={() => onOpenBooking()}
-                    className="mt-6 inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:border-orange-400 hover:bg-orange-600 cursor-pointer"
+                    className="press-feedback inline-flex min-h-[48px] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md bg-vermilion-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-vermilion-700"
                   >
                     <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                    Ask About Trips on WhatsApp
+                    <span>Ask on WhatsApp</span>
                   </button>
                 </div>
               </div>

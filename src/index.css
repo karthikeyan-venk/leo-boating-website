@@ -1,50 +1,80 @@
 @import "tailwindcss";
 
 @theme {
-  /* Poster-sourced brand palette — LEO Boating & Adventure */
-  --color-navy-950: #061233;
-  --color-navy-900: #0b1f54;
-  --color-navy-800: #133075;
-  --color-navy-700: #1d4394;
-  --color-navy-100: #e7ecf7;
-  --color-navy-50: #f3f6fb;
+  /* Bay of Bengal Ocean palette — sunlit seafoam, lagoon mist, deep ocean teal & poster vermilion */
+  --color-canvas: #ecf6f8;
+  --color-sand: #d8edf2;
+  --color-paper: #ffffff;
+  --color-rule: #b4d5dd;
+  --color-rule-strong: #6fa4b2;
+  --color-field-border: #3d6f7c;
 
-  --color-orange-700: #b8340e;
-  --color-orange-600: #d63e13;
-  --color-orange-500: #e84a1b;
-  --color-orange-400: #f16a3f;
-  --color-orange-100: #fdeae3;
-  --color-orange-50: #fff5f2;
+  /* Deep ocean teal-blues replacing cold corporate indigo */
+  --color-navy-950: #032230;
+  --color-navy-900: #06384b;
+  --color-navy-800: #0a516a;
+  --color-navy-100: #d9edf2;
+  --color-navy-50: #eaf5f8;
 
-  --color-gold-600: #8a5f00;
-  --color-gold-500: #d99b06;
-  --color-gold-400: #f5b71a;
-  --color-gold-200: #fbe49e;
-  --color-gold-50: #fef9e8;
+  /* Layered sea accents */
+  --color-ocean-700: #095d75;
+  --color-ocean-600: #0b7a96;
+  --color-ocean-400: #38a8bf;
+  --color-ocean-300: #7ad0df;
+  --color-ocean-200: #a8e2ec;
+  --color-ocean-50: #e5f5f8;
 
-  /* Supporting coastal blue & mangrove green accents from poster photography */
-  --color-coastal-700: #0b517e;
-  --color-coastal-600: #0e6ba8;
-  --color-coastal-400: #2892c7;
-  --color-coastal-50: #edf6fc;
+  --color-ink-muted: #1e4959;
+  --color-ink-subtle: #356070;
 
-  --color-mangrove-700: #1c5733;
-  --color-mangrove-600: #276e42;
-  --color-mangrove-50: #eef7f1;
+  /* Poster-sourced boat-hull vermilion & sunrise/sunset brass */
+  --color-vermilion-700: #a52e0b;
+  --color-vermilion-600: #c83a10;
+  --color-vermilion-500: #df4719;
+  --color-vermilion-100: #f6ddd3;
+  --color-vermilion-50: #fbf0eb;
 
-  --color-surface-warm: #fbf8f3;
-  --color-surface-cool: #f6f8fc;
+  --color-brass-700: #7d5400;
+  --color-brass-500: #ebb020;
+  --color-brass-300: #f6cb5c;
+  --color-brass-100: #f9ebc0;
+  --color-brass-50: #fdf6e3;
 
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Restrained route markers echoing the poster's four real stops */
+  --color-coastal-700: #095a78;
+  --color-coastal-600: #0b6f91;
+  --color-coastal-50: #e6f4f8;
+
+  --color-mangrove-700: #135032;
+  --color-mangrove-600: #17643f;
+  --color-mangrove-50: #eaf5ef;
+
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --shadow-poster: 0 22px 48px -18px rgba(3, 34, 48, 0.45), 0 6px 16px -6px rgba(3, 34, 48, 0.25);
+  --shadow-dialog: 0 24px 56px -16px rgba(3, 34, 48, 0.42);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    /* WCAG 2.2 AA focus-not-obscured: reserve fixed header + mobile bottom bar clearance */
+    scroll-padding-top: 88px;
+    scroll-padding-bottom: 88px;
     color: var(--color-navy-950);
-    background-color: #ffffff;
+    background-color: var(--color-canvas);
+    color-scheme: light;
+    scrollbar-color: var(--color-rule-strong) var(--color-canvas);
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scroll-padding-bottom: 24px;
+    }
   }
 
   h1,
@@ -52,11 +82,48 @@
   h3,
   h4 {
     font-family: var(--font-display);
+    text-wrap: balance;
   }
 
-  :where(a:any-link, button, input, select, textarea):focus-visible {
-    outline: 3px solid var(--color-orange-500);
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Eliminate mobile 300ms tap delay / accidental double-tap zoom on controls */
+  a,
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid var(--color-vermilion-600);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-ocean-200);
+    color: var(--color-navy-950);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-vermilion-600);
+  }
+
+  @media (prefers-contrast: more) {
+    html {
+      scrollbar-color: var(--color-navy-900) var(--color-paper);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 }
 
@@ -73,43 +140,87 @@
   white-space: nowrap !important;
 }
 
-/* Subtle nautical contour pattern for editorial hero & dark bands (pure CSS) */
-.coastal-grid-bg {
-  background-image:
-    radial-gradient(circle at 82% 20%, rgba(245, 183, 26, 0.16), transparent 42%),
-    radial-gradient(circle at 12% 88%, rgba(232, 74, 27, 0.15), transparent 44%),
-    radial-gradient(circle at 50% 0%, rgba(40, 146, 199, 0.16), transparent 55%),
-    linear-gradient(155deg, #061233 0%, #0b1f54 55%, #0e2867 100%);
+/* Natural vertical Bay of Bengal ocean depth gradients (no neon/purple blobs) */
+.ocean-hero-bg {
+  background: linear-gradient(168deg, #032230 0%, #05364a 36%, #085972 74%, #0c7894 100%);
 }
 
-.coastal-lines-overlay {
-  background-image:
-    repeating-linear-gradient(
-      -35deg,
-      rgba(255, 255, 255, 0.025) 0px,
-      rgba(255, 255, 255, 0.025) 1px,
-      transparent 1px,
-      transparent 28px
-    );
+.ocean-deep-bg {
+  background: linear-gradient(180deg, #06384b 0%, #042938 62%, #032230 100%);
 }
 
-/* Native <dialog> modal scroll containment and backdrop styling (per Modern Web Guidance) */
+.ocean-cinema-bg {
+  background: linear-gradient(160deg, #042938 0%, #07475e 60%, #0a6882 100%);
+}
+
+/* Archival poster print depth — physical offset shadow */
+.poster-mat {
+  box-shadow: var(--shadow-poster);
+}
+
+/* Subtle compositor-only tactile press feedback (no layout shift) */
+.press-feedback {
+  transition: transform 140ms var(--ease-settle), background-color 160ms ease,
+    border-color 160ms ease, color 160ms ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .press-feedback:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+}
+
+/* Calm, continuous horizontal tide drift for decorative hero wave crests */
+@keyframes wave-drift-slow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes wave-drift-gentle {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.ocean-wave-track {
+  width: 200%;
+  display: flex;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ocean-wave-slow {
+    animation: wave-drift-slow 24s linear infinite;
+  }
+
+  .ocean-wave-gentle {
+    animation: wave-drift-gentle 18s linear infinite;
+  }
+}
+
+/* Dialog elevation & native top-layer scroll containment */
 dialog:modal {
   overscroll-behavior: contain;
+  box-shadow: var(--shadow-dialog);
 }
 
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(6, 18, 51, 0.72);
-  backdrop-filter: blur(4px);
+  background-color: rgba(3, 34, 48, 0.72);
 }
 
-/* Subtle compositor-only entrance transitions honoring reduced motion */
-@keyframes rise-in {
+/* Spatial motion: never hides content at opacity: 0 on fast scroll, jumps, or print */
+@keyframes settle-up {
   from {
-    opacity: 0.01;
-    transform: translateY(16px);
+    opacity: 0.96;
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -117,39 +228,84 @@ dialog::backdrop {
   }
 }
 
-.reveal-ready {
+@keyframes drawer-slide-in {
+  from {
+    opacity: 0.92;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.reveal-pending,
+.reveal-visible {
   opacity: 1;
   transform: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .reveal-pending {
-    opacity: 0.01;
-    transform: translateY(16px);
-  }
-
   .reveal-visible {
-    animation: rise-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: settle-up 0.34s var(--ease-settle) both;
   }
 
-  dialog[open] {
-    animation: rise-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  dialog[open]:not(.drawer-dialog) {
+    animation: settle-up 0.2s var(--ease-settle);
+  }
+
+  dialog.drawer-dialog[open] {
+    animation: drawer-slide-in 0.24s var(--ease-settle);
   }
 }
 
-/* Form validation after user interaction */
+/* Crisp underline treatment for editorial links */
+.editorial-link {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  transition: color 160ms ease, text-decoration-color 160ms ease;
+}
+
+.editorial-link:hover {
+  color: var(--color-vermilion-600);
+  text-decoration-color: var(--color-vermilion-600);
+}
+
+/* Native form validation after user interaction */
 .form-field-input:user-invalid,
 .form-field-input.user-invalid-fallback {
-  border-color: #b8340e;
-  background-color: #fff5f2;
+  border-color: var(--color-vermilion-700);
+  background-color: var(--color-vermilion-50);
 }
 
 .form-field-input:user-valid {
-  border-color: #276e42;
+  border-color: var(--color-mangrove-600);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+/* Hide browser spin buttons cleanly inside custom stepper where buttons exist */
+.stepper-input::-webkit-outer-spin-button,
+.stepper-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* High contrast / Forced Colors Mode support */
+@media (forced-colors: active) {
+  header,
+  footer,
+  dialog,
+  button,
+  a {
+    border-color: CanvasText;
+  }
+
+  :where(a:any-link, button, input, select, textarea, summary):focus-visible {
+    outline: 3px solid Highlight;
   }
 }

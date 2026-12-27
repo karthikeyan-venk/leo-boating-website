@@ -1,14 +1,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE_CONFIG } from '../src/config/site.ts';
+import { BUSINESS_INFO } from '../src/data/business.ts';
 import { DESTINATIONS } from '../src/data/destinations.ts';
 import {
+  calculateEstimatedCost,
   formatBookingDate,
   formatDuration,
   formatInrPrice,
   formatMemberCount,
   formatMemberRange,
   formatOrFallback,
+  formatPerPersonRate,
 } from '../src/utils/format.ts';
 import {
   buildWhatsAppBookingMessage,
@@ -55,6 +58,17 @@ describe('format utilities', () => {
 
     assert.equal(formatOrFallback('  Calm waters '), 'Calm waters');
     assert.equal(formatOrFallback(null, 'Pending'), 'Pending');
+
+    assert.equal(formatPerPersonRate(400, 'per person'), '₹400 per person');
+    assert.equal(formatPerPersonRate(null), 'Price to be confirmed');
+    assert.equal(calculateEstimatedCost(400, 1), 400);
+    assert.equal(calculateEstimatedCost(400, 2), 800);
+    assert.equal(calculateEstimatedCost(400, 4), 1600);
+    assert.equal(calculateEstimatedCost(400, 6), 2400);
+    assert.equal(calculateEstimatedCost(400, 0), null);
+    assert.equal(calculateEstimatedCost(400, -1), null);
+    assert.equal(calculateEstimatedCost(400, 1.5), null);
+    assert.equal(calculateEstimatedCost(null, 4), null);
   });
 });
 
@@ -207,6 +221,55 @@ describe('WhatsApp message and URL generation', () => {
     assert.doesNotMatch(message, /Additional Requirements:/);
     assert.doesNotMatch(message, /\n\n\n/);
     assert.match(message, /Members: 1 member/);
+  });
+
+  it('includes confirmed ₹400 per person rate and estimated ride cost for 1, 2, 4, and 6 people', () => {
+    assert.equal(BUSINESS_INFO.pricing.rideCostPerPersonInr, 400);
+    assert.equal(BUSINESS_INFO.pricing.unit, 'per person');
+
+    const cases = [
+      { members: 1, memberLine: 'Members: 1 member', expectedTotal: '₹400 (₹400 × 1)' },
+      { members: 2, memberLine: 'Members: 2 members', expectedTotal: '₹800 (₹400 × 2)' },
+      { members: 4, memberLine: 'Members: 4 members', expectedTotal: '₹1,600 (₹400 × 4)' },
+      { members: 6, memberLine: 'Members: 6 members', expectedTotal: '₹2,400 (₹400 × 6)' },
+    ];
+
+    for (const testCase of cases) {
+      const result = createWhatsAppBookingResult({
+        packageName: 'General Boating Enquiry',
+        members: testCase.members,
+        preferredDate: '2026-12-30',
+        customerName: 'Asha',
+        additionalRequirements: 'Morning slot',
+      });
+
+      assert.equal(result.ok, true);
+      if (!result.ok) continue;
+
+      const parsedUrl = new URL(result.url);
+      assert.equal(parsedUrl.origin, 'https://wa.me');
+      assert.equal(parsedUrl.pathname, `/${SITE_CONFIG.whatsappNumber}`);
+      assert.equal(parsedUrl.searchParams.get('text'), result.message);
+
+      assert.match(result.message, /Ride Cost: ₹400 per person/);
+      assert.ok(result.message.includes(testCase.memberLine));
+      assert.ok(result.message.includes(`Estimated Ride Cost: ${testCase.expectedTotal}`));
+      assert.match(result.message, /Preferred Date: 30 Dec 2026/);
+      assert.match(result.message, /Name: Asha/);
+      assert.match(result.message, /Additional Requirements: Morning slot/);
+    }
+  });
+
+  it('omits ride cost and estimated total when rideCostPerPersonInr is explicitly null', () => {
+    const message = buildWhatsAppBookingMessage({
+      packageName: 'General Boating Enquiry',
+      rideCostPerPersonInr: null,
+      members: 4,
+    });
+
+    assert.doesNotMatch(message, /Ride Cost:/);
+    assert.doesNotMatch(message, /Estimated Ride Cost:/);
+    assert.match(message, /Members: 4 members/);
   });
 
   it('rejects invalid member counts and malformed booking dates', () => {

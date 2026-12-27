@@ -60,6 +60,43 @@ export function formatInrPrice(
 }
 
 /**
+ * Format a confirmed per-person ride rate without parentheses, e.g. "₹400 per person".
+ */
+export function formatPerPersonRate(
+  rateInr: number | null | undefined,
+  unit = 'per person',
+  fallback = 'Price to be confirmed'
+): string {
+  if (typeof rateInr !== 'number' || !Number.isFinite(rateInr) || rateInr <= 0) {
+    return fallback;
+  }
+  const formatted = formatInrPrice(rateInr, { fallback });
+  const trimmedUnit = unit.trim();
+  return trimmedUnit.length > 0 ? `${formatted} ${trimmedUnit}` : formatted;
+}
+
+/**
+ * Calculate an estimated total cost as rate × whole number of members.
+ * Returns null when either value is missing or invalid.
+ */
+export function calculateEstimatedCost(
+  ratePerPersonInr: number | null | undefined,
+  members: number | null | undefined
+): number | null {
+  if (
+    typeof ratePerPersonInr !== 'number' ||
+    !Number.isFinite(ratePerPersonInr) ||
+    ratePerPersonInr <= 0 ||
+    typeof members !== 'number' ||
+    !Number.isInteger(members) ||
+    members < 1
+  ) {
+    return null;
+  }
+  return ratePerPersonInr * members;
+}
+
+/**
  * Format a duration string safely, falling back cleanly when unconfirmed.
  */
 export function formatDuration(

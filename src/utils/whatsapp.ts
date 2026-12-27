@@ -1,9 +1,12 @@
 import { SITE_CONFIG } from '../config/site.ts';
+import { BUSINESS_INFO } from '../data/business.ts';
 import type { BoathousePackage } from '../types/index.ts';
 import {
+  calculateEstimatedCost,
   formatBookingDate,
   formatInrPrice,
   formatMemberCount,
+  formatPerPersonRate,
   parseIsoDate,
 } from './format.ts';
 
@@ -29,6 +32,14 @@ export interface WhatsAppBookingInput {
   > | null;
   /** Explicit package label used when selectedPackage is not supplied. */
   packageName?: string | null;
+  /**
+   * Confirmed per-person ride rate in INR for general/standard enquiries.
+   * Defaults to BUSINESS_INFO.pricing.rideCostPerPersonInr when selectedPackage is unset.
+   * Pass null to explicitly omit ride pricing.
+   */
+  rideCostPerPersonInr?: number | null;
+  /** Unit label paired with rideCostPerPersonInr (defaults to BUSINESS_INFO.pricing.unit). */
+  rideCostUnit?: string | null;
   /** Customer-entered group size. */
   members: number | string | null | undefined;
   /** Optional ISO calendar date (YYYY-MM-DD). */
@@ -199,6 +210,8 @@ export function buildWhatsAppBookingMessage(input: WhatsAppBookingInput): string
     `Package: ${packageLabel}`,
   ];
 
+  const memberResult = validateMemberCount(input.members, pkg);
+
   if (
     pkg &&
     typeof pkg.priceInr === 'number' &&
@@ -208,11 +221,41 @@ export function buildWhatsAppBookingMessage(input: WhatsAppBookingInput): string
     lines.push(
       `Package Price: ${formatInrPrice(pkg.priceInr, { unit: pkg.priceUnit })}`
     );
-  }
+    if (memberResult.valid) {
+      lines.push(`Members: ${formatMemberCount(memberResult.value)}`);
+    }
+  } else {
+    const resolvedRideRate =
+      input.rideCostPerPersonInr !== undefined
+        ? input.rideCostPerPersonInr
+        : pkg
+          ? null
+          : BUSINESS_INFO.pricing.rideCostPerPersonInr;
+    const resolvedUnit =
+      typeof input.rideCostUnit === 'string'
+        ? input.rideCostUnit
+        : BUSINESS_INFO.pricing.unit;
 
-  const memberResult = validateMemberCount(input.members, pkg);
-  if (memberResult.valid) {
-    lines.push(`Members: ${formatMemberCount(memberResult.value)}`);
+    const hasRideRate =
+      typeof resolvedRideRate === 'number' &&
+      Number.isFinite(resolvedRideRate) &&
+      resolvedRideRate > 0;
+
+    if (hasRideRate) {
+      lines.push(`Ride Cost: ${formatPerPersonRate(resolvedRideRate, resolvedUnit)}`);
+    }
+
+    if (memberResult.valid) {
+      lines.push(`Members: ${formatMemberCount(memberResult.value)}`);
+      if (hasRideRate) {
+        const estimatedTotal = calculateEstimatedCost(resolvedRideRate, memberResult.value);
+        if (estimatedTotal !== null) {
+          lines.push(
+            `Estimated Ride Cost: ${formatInrPrice(estimatedTotal)} (${formatInrPrice(resolvedRideRate)} × ${memberResult.value})`
+          );
+        }
+      }
+    }
   }
 
   if (typeof input.preferredDate === 'string' && input.preferredDate.trim().length > 0) {

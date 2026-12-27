@@ -39,13 +39,14 @@ export const SITE_CONFIG: SiteConfig = {
   },
 
   /**
-   * Promotional YouTube video — left blank until the actual video ID is provided.
+   * Promotional YouTube video — left blank until the actual 11-character video ID
+   * is provided in this config file.
    */
   promoVideo: {
     youtubeId: '',
     title: 'Promotional Video — LEO Boating & Adventure',
     description:
-      'Add the 11-character YouTube video ID in src/config/site.ts to enable the embedded promotional video player.',
+      'Our official promotional video will be published here soon. In the meantime, inspect the official poster or message us on WhatsApp for trip details.',
     durationLabel: null,
     posterImage: null,
     source: 'placeholder',

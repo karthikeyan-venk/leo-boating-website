@@ -27,3 +27,10 @@ coverage/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local AI agent skill installations
+.agent/
+.agents/
+.gemini/
+.opencode/
+skills-lock.json

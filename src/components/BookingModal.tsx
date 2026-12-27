@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { AlertCircle, Check, Copy, ExternalLink, MessageCircle, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config/site';
+import { BUSINESS_INFO } from '../data/business';
 import { PACKAGES } from '../data/packages';
 import type { BoathousePackage } from '../types';
 import {
@@ -16,7 +17,13 @@ import {
   isPointerOutsideDialog,
   supportsDialogClosedBy,
 } from '../utils/dialog';
-import { formatMemberRange, parseIsoDate } from '../utils/format';
+import {
+  calculateEstimatedCost,
+  formatInrPrice,
+  formatMemberRange,
+  formatPerPersonRate,
+  parseIsoDate,
+} from '../utils/format';
 import {
   buildWhatsAppBookingMessage,
   createWhatsAppBookingResult,
@@ -27,6 +34,7 @@ interface BookingModalProps {
   isOpen: boolean;
   initialPackageId?: string;
   initialNote?: string;
+  initialMembers?: string;
   onClose: () => void;
 }
 
@@ -43,6 +51,7 @@ export function BookingModal({
   isOpen,
   initialPackageId,
   initialNote,
+  initialMembers,
   onClose,
 }: BookingModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -100,6 +109,9 @@ export function BookingModal({
         : undefined;
       setSelectedOptionId(matchedPackage ? matchedPackage.id : GENERAL_ENQUIRY_ID);
       setRequirements(initialNote ?? '');
+      if (typeof initialMembers === 'string' && initialMembers.trim().length > 0) {
+        setMembers(initialMembers.trim());
+      }
       setTouched({ members: false, date: false });
       setSubmitted(false);
       setCopied(false);
@@ -108,7 +120,7 @@ export function BookingModal({
     } else if (!isOpen && dialog.open) {
       dialog.close();
     }
-  }, [isOpen, initialPackageId, initialNote, enquiryOptions]);
+  }, [isOpen, initialPackageId, initialNote, initialMembers, enquiryOptions]);
 
   const selectedOption =
     enquiryOptions.find((option) => option.id === selectedOptionId) ?? enquiryOptions[0];
@@ -132,6 +144,11 @@ export function BookingModal({
 
   const showMembersError = (touched.members || submitted) && !memberCheck.valid;
   const showDateError = (touched.date || submitted) && dateError !== null;
+
+  const estimatedRideCost = useMemo(() => {
+    if (selectedOption.pkg || !memberCheck.valid) return null;
+    return calculateEstimatedCost(BUSINESS_INFO.pricing.rideCostPerPersonInr, memberCheck.value);
+  }, [selectedOption.pkg, memberCheck]);
 
   const bookingInput = useMemo(
     () => ({
@@ -205,7 +222,7 @@ export function BookingModal({
 
   const memberLimitText = selectedOption.pkg
     ? formatMemberRange(selectedOption.pkg.minMembers, selectedOption.pkg.maxMembers)
-    : 'Enter a whole number of at least 1.';
+    : 'Whole number, at least 1.';
 
   return (
     <dialog
@@ -215,23 +232,24 @@ export function BookingModal({
       onClose={onClose}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="m-auto w-[min(94vw,640px)] max-h-[92dvh] max-w-none overflow-hidden rounded-3xl border border-navy-100 bg-white p-0 text-navy-950 shadow-2xl"
+      className="m-auto w-[min(94vw,640px)] max-h-[92dvh] max-w-none overflow-hidden rounded-lg border border-rule-strong bg-paper p-0 text-navy-950"
     >
       <div className="flex max-h-[92dvh] flex-col">
-        <div className="flex items-start justify-between gap-4 border-b border-navy-100 bg-navy-900 px-6 py-5 text-white">
+        <div className="flex items-start justify-between gap-4 bg-navy-900 px-6 py-5 text-white">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold-400">
-              {SITE_CONFIG.businessName}
-            </p>
-            <h1 id={titleId} className="mt-1 font-display text-3xl font-semibold leading-tight text-white">
+            <h2
+              id={titleId}
+              className="font-display text-[clamp(1.5rem,1.25rem+0.8vw,1.9rem)] font-semibold leading-tight text-white"
+            >
               WhatsApp Booking Enquiry
-            </h1>
+            </h2>
+            <p className="mt-1 text-xs text-white/80">{SITE_CONFIG.businessName}</p>
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close booking enquiry dialog"
-            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition-colors hover:bg-orange-600 cursor-pointer"
+            className="press-feedback inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/30 bg-navy-950 text-white hover:border-vermilion-500 hover:bg-vermilion-600"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -244,7 +262,7 @@ export function BookingModal({
                 htmlFor={packageIdAttr}
                 className="block text-sm font-semibold text-navy-900"
               >
-                Package or Enquiry Type
+                Package or enquiry type
               </label>
               <select
                 id={packageIdAttr}
@@ -254,7 +272,7 @@ export function BookingModal({
                   setReadyUrl(null);
                 }}
                 autoFocus
-                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-sm text-navy-950 shadow-xs"
+                className="mt-1.5 min-h-[46px] w-full rounded-md border border-field-border bg-paper px-3.5 py-2.5 text-sm text-navy-950"
               >
                 {enquiryOptions.map((option) => (
                   <option key={option.id} value={option.id}>
@@ -270,9 +288,9 @@ export function BookingModal({
                   htmlFor={membersIdAttr}
                   className="block text-sm font-semibold text-navy-900"
                 >
-                  Number of Members <span className="text-orange-600">*</span>
+                  Number of members <span className="text-vermilion-700">*</span>
                 </label>
-                <p id={membersHintId} className="mt-0.5 text-xs text-navy-950/60">
+                <p id={membersHintId} className="mt-0.5 text-xs text-ink-subtle">
                   {memberLimitText}
                 </p>
                 <input
@@ -294,14 +312,17 @@ export function BookingModal({
                   aria-describedby={
                     showMembersError ? `${membersHintId} ${membersErrorId}` : membersHintId
                   }
-                  className={`form-field-input mt-1.5 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm text-navy-950 shadow-xs ${
-                    showMembersError ? 'border-orange-700 bg-orange-50' : 'border-navy-200 bg-white'
+                  className={`form-field-input mt-1.5 min-h-[46px] w-full rounded-md border px-3.5 py-2.5 text-sm tabular-nums text-navy-950 ${
+                    showMembersError
+                      ? 'border-vermilion-700 bg-vermilion-50'
+                      : 'border-field-border bg-paper'
                   }`}
                 />
                 {showMembersError && !memberCheck.valid && (
                   <p
                     id={membersErrorId}
-                    className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-orange-700"
+                    role="alert"
+                    className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-vermilion-700"
                   >
                     <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{memberCheck.reason}</span>
@@ -314,10 +335,10 @@ export function BookingModal({
                   htmlFor={dateIdAttr}
                   className="block text-sm font-semibold text-navy-900"
                 >
-                  Preferred Date
+                  Preferred date
                 </label>
-                <p id={dateHintId} className="mt-0.5 text-xs text-navy-950/60">
-                  Optional · daily timing 6:00 AM–5:00 PM
+                <p id={dateHintId} className="mt-0.5 text-xs text-ink-subtle">
+                  Optional · daily 6:00 AM–5:00 PM
                 </p>
                 <input
                   ref={dateInputRef}
@@ -332,14 +353,17 @@ export function BookingModal({
                   onBlur={() => setTouched((prev) => ({ ...prev, date: true }))}
                   aria-invalid={showDateError ? 'true' : 'false'}
                   aria-describedby={showDateError ? `${dateHintId} ${dateErrorId}` : dateHintId}
-                  className={`form-field-input mt-1.5 min-h-[46px] w-full rounded-xl border px-3.5 py-2.5 text-sm text-navy-950 shadow-xs ${
-                    showDateError ? 'border-orange-700 bg-orange-50' : 'border-navy-200 bg-white'
+                  className={`form-field-input mt-1.5 min-h-[46px] w-full rounded-md border px-3.5 py-2.5 text-sm tabular-nums text-navy-950 ${
+                    showDateError
+                      ? 'border-vermilion-700 bg-vermilion-50'
+                      : 'border-field-border bg-paper'
                   }`}
                 />
                 {showDateError && dateError && (
                   <p
                     id={dateErrorId}
-                    className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-orange-700"
+                    role="alert"
+                    className="mt-1.5 flex items-start gap-1.5 text-xs font-medium text-vermilion-700"
                   >
                     <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{dateError}</span>
@@ -348,12 +372,40 @@ export function BookingModal({
               </div>
             </div>
 
+            {!selectedOption.pkg && (
+              <div className="border-y border-rule bg-brass-50/70 px-4 py-3.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-brass-700">Confirmed ride cost</p>
+                    <p className="mt-0.5 text-sm font-semibold tabular-nums text-navy-900">
+                      {formatPerPersonRate(
+                        BUSINESS_INFO.pricing.rideCostPerPersonInr,
+                        BUSINESS_INFO.pricing.unit
+                      )}
+                    </p>
+                  </div>
+                  {estimatedRideCost !== null && memberCheck.valid && (
+                    <div className="sm:text-right">
+                      <p className="text-xs font-semibold text-ink-muted">Estimated ride cost</p>
+                      <p className="mt-0.5 text-lg font-bold tabular-nums text-navy-900">
+                        {formatInrPrice(estimatedRideCost)}
+                        <span className="ml-1.5 text-xs font-medium text-ink-muted">
+                          ({formatInrPrice(BUSINESS_INFO.pricing.rideCostPerPersonInr)} ×{' '}
+                          {memberCheck.value})
+                        </span>
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             <div>
               <label
                 htmlFor={nameIdAttr}
                 className="block text-sm font-semibold text-navy-900"
               >
-                Your Name <span className="font-normal text-navy-950/55">(optional)</span>
+                Your name <span className="font-normal text-ink-subtle">(optional)</span>
               </label>
               <input
                 id={nameIdAttr}
@@ -365,7 +417,7 @@ export function BookingModal({
                   setReadyUrl(null);
                 }}
                 placeholder="e.g. Karthik"
-                className="mt-1.5 min-h-[46px] w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-sm text-navy-950 shadow-xs placeholder:text-navy-950/35"
+                className="mt-1.5 min-h-[46px] w-full rounded-md border border-field-border bg-paper px-3.5 py-2.5 text-sm text-navy-950 placeholder:text-ink-subtle/75"
               />
             </div>
 
@@ -374,8 +426,8 @@ export function BookingModal({
                 htmlFor={requirementsIdAttr}
                 className="block text-sm font-semibold text-navy-900"
               >
-                Additional Requirements{' '}
-                <span className="font-normal text-navy-950/55">(optional)</span>
+                Additional requirements{' '}
+                <span className="font-normal text-ink-subtle">(optional)</span>
               </label>
               <textarea
                 id={requirementsIdAttr}
@@ -385,42 +437,42 @@ export function BookingModal({
                   setRequirements(event.target.value);
                   setReadyUrl(null);
                 }}
-                placeholder="Preferred time slot, questions about rates, sunset availability, etc."
-                className="mt-1.5 w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-sm text-navy-950 shadow-xs placeholder:text-navy-950/35"
+                placeholder="Preferred time slot, questions about routes, sunset availability, etc."
+                className="mt-1.5 w-full rounded-md border border-field-border bg-paper px-3.5 py-2.5 text-sm text-navy-950 placeholder:text-ink-subtle/75"
               />
             </div>
 
             {/* Live WhatsApp message preview */}
-            <div className="rounded-2xl border border-navy-100 bg-surface-cool p-4">
+            <div className="rounded-md border border-rule bg-canvas p-4">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-navy-800">
-                  Prepared WhatsApp Message
+                <p className="text-xs font-bold uppercase tracking-[0.08em] text-navy-900">
+                  Prepared message
                 </p>
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-full border border-navy-200 bg-white px-3 text-xs font-semibold text-navy-900 transition-colors hover:border-orange-500 hover:text-orange-600 cursor-pointer"
+                  className="press-feedback inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-md border border-field-border bg-paper px-3 text-xs font-semibold text-navy-900 hover:border-navy-900 hover:bg-sand"
                 >
                   {copied ? (
                     <>
                       <Check className="h-3.5 w-3.5 text-mangrove-600" aria-hidden="true" />
-                      Copied
+                      <span>Copied</span>
                     </>
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      Copy
+                      <span>Copy</span>
                     </>
                   )}
                 </button>
               </div>
-              <pre className="mt-2.5 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-navy-950/85">
+              <pre className="mt-2.5 whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-ink-muted">
                 {previewMessage}
               </pre>
             </div>
 
             {phoneMissingError && (
-              <p className="flex items-start gap-2 rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs font-medium text-orange-700">
+              <p className="flex items-start gap-2 rounded-md border border-vermilion-700/35 bg-vermilion-50 p-3 text-xs font-medium text-vermilion-700">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp booking number is currently unconfigured in site settings.</span>
               </p>
@@ -429,7 +481,7 @@ export function BookingModal({
             {readyUrl && (
               <div
                 role="status"
-                className="rounded-xl border border-mangrove-600/25 bg-mangrove-50 p-3.5 text-xs text-mangrove-700"
+                className="rounded-md border border-mangrove-600/35 bg-mangrove-50 p-3.5 text-xs text-mangrove-700"
               >
                 <p className="font-semibold">WhatsApp chat ready.</p>
                 <p className="mt-1">
@@ -440,7 +492,7 @@ export function BookingModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 font-semibold underline underline-offset-2 hover:text-navy-900"
                   >
-                    click here to open WhatsApp
+                    <span>click here to open WhatsApp</span>
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                   .
@@ -448,27 +500,27 @@ export function BookingModal({
               </div>
             )}
 
-            <p className="text-xs leading-relaxed text-navy-950/65">
-              Nothing is sent automatically. Clicking <strong>Open WhatsApp</strong> launches a
+            <p className="text-xs leading-relaxed text-ink-subtle">
+              Nothing is sent automatically. Clicking <strong>Open WhatsApp</strong> opens a
               pre-filled chat so you can review your enquiry and press Send manually.
             </p>
           </div>
 
-          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-navy-100 pt-5 sm:flex-row sm:justify-end">
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t border-rule pt-5 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-navy-200 bg-white px-6 py-2.5 text-sm font-semibold text-navy-900 transition-colors hover:bg-navy-50 cursor-pointer"
+              className="press-feedback inline-flex min-h-[48px] cursor-pointer items-center justify-center rounded-md border border-field-border bg-paper px-6 py-2.5 text-sm font-semibold text-navy-900 hover:border-navy-900 hover:bg-sand"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={phoneMissingError}
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-orange-600 px-7 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="press-feedback inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-md bg-vermilion-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-vermilion-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              Open WhatsApp
+              <span>Open WhatsApp</span>
             </button>
           </div>
         </form>

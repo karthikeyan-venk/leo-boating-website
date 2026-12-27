@@ -1,4 +1,4 @@
-export type InformationSource = 'poster' | 'placeholder';
+export type InformationSource = 'poster' | 'confirmed' | 'placeholder';
 
 export interface PromoPosterConfig {
   id: string;
@@ -90,6 +90,12 @@ export interface BusinessInfo {
   operatingHours: {
     display: string;
     source: 'poster';
+  };
+  pricing: {
+    /** Confirmed ride cost per person in INR. Stored centrally here only. */
+    rideCostPerPersonInr: number;
+    unit: string;
+    source: 'confirmed';
   };
   credentials: {
     registrationNumber: string;

@@ -10,26 +10,26 @@ export function MobileBookingBar({ onOpenBooking }: MobileBookingBarProps) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-navy-100 bg-white/95 px-4 py-3 shadow-[0_-8px_24px_rgba(6,18,51,0.08)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-rule bg-canvas px-4 pt-3 md:hidden"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
-      <div className="mx-auto flex max-w-md items-center gap-3">
+      <div className="mx-auto flex max-w-md items-center gap-2.5">
         {primaryPhone && (
           <a
             href={primaryPhone.telHref}
-            className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full border border-navy-200 bg-navy-50 px-4 py-2.5 text-sm font-semibold text-navy-900"
+            className="press-feedback inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-md border border-field-border bg-paper px-4 py-2.5 text-sm font-semibold text-navy-900 hover:border-navy-900 hover:bg-sand"
           >
             <Phone className="h-4 w-4 text-coastal-600" aria-hidden="true" />
-            Call
+            <span>Call</span>
           </a>
         )}
         <button
           type="button"
           onClick={() => onOpenBooking()}
-          className="inline-flex min-h-[46px] flex-[1.5] items-center justify-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-orange-700 cursor-pointer"
+          className="press-feedback inline-flex min-h-[48px] flex-[1.6] cursor-pointer items-center justify-center gap-2 rounded-md bg-vermilion-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-vermilion-700"
         >
           <MessageCircle className="h-4 w-4" aria-hidden="true" />
-          WhatsApp Enquiry
+          <span>Book on WhatsApp</span>
         </button>
       </div>
     </div>

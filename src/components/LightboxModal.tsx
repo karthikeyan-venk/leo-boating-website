@@ -74,17 +74,20 @@ export function LightboxModal({
       onClose={onClose}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="m-auto w-[min(94vw,1080px)] max-h-[94dvh] max-w-none overflow-hidden rounded-3xl border border-white/15 bg-navy-950 p-0 text-white shadow-2xl"
+      className="m-auto w-[min(94vw,1080px)] max-h-[94dvh] max-w-none overflow-hidden rounded-lg border border-white/20 bg-navy-950 p-0 text-white"
     >
       {currentItem && (
         <div className="flex max-h-[94dvh] flex-col">
-          <div className="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3.5 sm:px-6">
+          <div className="flex items-center justify-between gap-4 border-b border-white/15 px-5 py-3.5 sm:px-6">
             <div className="min-w-0">
-              <h1 id="lightbox-title" className="truncate font-display text-2xl font-semibold text-white">
+              <h2
+                id="lightbox-title"
+                className="truncate font-display text-xl font-semibold text-white sm:text-2xl"
+              >
                 {currentItem.title}
-              </h1>
+              </h2>
               {hasMultiple && activeIndex !== null && (
-                <p className="text-xs text-white/65">
+                <p className="text-xs tabular-nums text-white/75">
                   Image {activeIndex + 1} of {items.length}
                 </p>
               )}
@@ -95,7 +98,7 @@ export function LightboxModal({
               onClick={() => dialogRef.current?.close()}
               aria-label="Close enlarged view"
               autoFocus
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition-colors hover:bg-orange-600 cursor-pointer"
+              className="press-feedback inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-md border border-white/30 bg-navy-900 text-white hover:border-vermilion-500 hover:bg-vermilion-600"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -107,7 +110,7 @@ export function LightboxModal({
                 type="button"
                 aria-label="Previous image"
                 onClick={() => onChangeIndex((activeIndex - 1 + items.length) % items.length)}
-                className="absolute left-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/25 bg-navy-950/80 text-white hover:bg-orange-600 cursor-pointer"
+                className="absolute left-3 z-10 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md border border-white/30 bg-navy-950 text-white transition-colors hover:bg-vermilion-600"
               >
                 <ChevronLeft className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -118,7 +121,7 @@ export function LightboxModal({
               alt={currentItem.alt}
               width={currentItem.isPoster ? 1131 : undefined}
               height={currentItem.isPoster ? 1600 : undefined}
-              className="block h-auto max-h-[76dvh] w-auto max-w-full rounded-xl bg-white object-contain"
+              className="block h-auto max-h-[76dvh] w-auto max-w-full rounded-sm bg-paper object-contain"
             />
 
             {hasMultiple && activeIndex !== null && (
@@ -126,14 +129,14 @@ export function LightboxModal({
                 type="button"
                 aria-label="Next image"
                 onClick={() => onChangeIndex((activeIndex + 1) % items.length)}
-                className="absolute right-3 z-10 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/25 bg-navy-950/80 text-white hover:bg-orange-600 cursor-pointer"
+                className="absolute right-3 z-10 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-md border border-white/30 bg-navy-950 text-white transition-colors hover:bg-vermilion-600"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
           </div>
 
-          <p className="border-t border-white/10 px-5 py-3 text-center text-xs leading-relaxed text-white/75 sm:px-6">
+          <p className="border-t border-white/15 px-5 py-3 text-center text-xs leading-relaxed text-white/80 sm:px-6">
             {currentItem.caption}
           </p>
         </div>
